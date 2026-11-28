@@ -7,22 +7,20 @@ import { simpleParser } from 'mailparser';
 const getSenderEmail = () => process.env.EMAIL || 'Your Titan email address';
 const getSenderPassword = () => process.env.EMAIL_PASSWORD || 'Your Titan password';
 
-// Defaults match the Gmail configuration documented in the backend .env.example.
-// Set these variables when using a different mail provider.
-const getSmtpHost = () => process.env.SMTP_HOST || 'smtp.gmail.com';
-const getSmtpPort = () => Number(process.env.SMTP_PORT || 465);
-const getImapHost = () => process.env.IMAP_HOST || 'imap.gmail.com';
-const getImapPort = () => Number(process.env.IMAP_PORT || 993);
-const getSentFolder = () => process.env.IMAP_SENT_FOLDER || '[Gmail]/Sent Mail';
+// SMTP (sending) server details
+const smtpServer = 'smtpout.secureserver.net';
+const smtpPort = 465;
+
+// IMAP (receiving) server details
+const imapServer = 'imap.secureserver.net';
+const imapPort = 993;
 
 export async function sendEmailAndAppend(to: string, subject: string, text: string, html?: string) {
   try {
     // Create a nodemailer transporter using SMTP
-    const smtpPort = getSmtpPort();
     const transporter = nodemailer.createTransport({
-      host: getSmtpHost(),
+      host: smtpServer,
       port: smtpPort,
-      secure: smtpPort === 465,
       auth: {
         user: getSenderEmail(),
         pass: getSenderPassword(),
@@ -47,13 +45,13 @@ export async function sendEmailAndAppend(to: string, subject: string, text: stri
     const imap = new Imap({
       user: getSenderEmail() || '',
       password: getSenderPassword() || '',
-      host: getImapHost(),
-      port: getImapPort(),
+      host: imapServer,
+      port: imapPort,
       tls: true,
     });
 
     imap.once('ready', () => {
-      imap.openBox(getSentFolder(), true, (err: any) => {
+      imap.openBox('Sent', true, (err: any) => {
         if (err) {
           console.error('Error opening "Sent" folder:', err);
           imap.end();
@@ -64,7 +62,7 @@ export async function sendEmailAndAppend(to: string, subject: string, text: stri
         const emailMessage = `From: ${getSenderEmail()}\r\nTo: ${to}\r\nSubject: ${subject}\r\n\r\n${text}`;
 
         // Append the sent email to the "Sent" folder
-        imap.append(emailMessage, { mailbox: getSentFolder() }, (appendErr: any) => {
+        imap.append(emailMessage, { mailbox: 'Sent' }, (appendErr: any) => {
           if (appendErr) {
             console.error('Error appending email to "Sent" folder:', appendErr);
           } else {
