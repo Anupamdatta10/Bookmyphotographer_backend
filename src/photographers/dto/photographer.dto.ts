@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsPhoneNumber, IsArray, IsOptional, IsNumber, Min, Max, IsUrl, IsBoolean, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsEmail, IsPhoneNumber, IsArray, IsOptional, IsNumber, Min, Max, IsUrl, IsBoolean, MinLength, MaxLength, IsDateString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -218,6 +218,11 @@ export class PhotographerQueryDto {
   @IsString()
   @MaxLength(2000)
   districtCities?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-15', description: 'Only return photographers without occupied dates on this day' })
+  @IsOptional()
+  @IsDateString()
+  availableDate?: string;
 
   @ApiPropertyOptional({ example: 'kolkata' })
   @IsOptional()

@@ -47,7 +47,7 @@ import {
 } from './dto/user.dto';
 import { User, UserRole } from '../schemas/user.schema';
 import { JwtService } from '@nestjs/jwt';
-import { MAX_VIDEO_FILE_SIZE } from '../common/services/file-upload.service';
+import { MAX_IMAGE_FILE_SIZE, MAX_VIDEO_FILE_SIZE } from '../common/services/file-upload.service';
 import { ProfileVideo } from '../schemas/profile-video.schema';
 import { UserAuthGuard } from './user-auth.guard';
 import { AdminSelfGuard } from '../admins/admin-auth.guard';
@@ -277,6 +277,45 @@ export class UsersController {
     return this.usersService.update(id, updateUserDto);
   }
 
+  @Patch(':id/admin-profile')
+  @UseGuards(AdminSelfGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update photographer details from the admin console' })
+  @ApiParam({ name: 'id', description: 'Photographer user ID' })
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async updatePhotographerFromAdmin(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<User> {
+    return this.usersService.update(id, updateUserDto);
+  }
+
+  @Patch(':id/admin-profile-picture')
+  @UseGuards(AdminSelfGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update a photographer profile picture from the admin console' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_FILE_SIZE } }))
+  async updatePhotographerProfilePictureFromAdmin(
+    @Param('id') id: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<User> {
+    return this.usersService.updateProfilePicture(id, file);
+  }
+
+  @Patch(':id/admin-identity-proof')
+  @UseGuards(AdminSelfGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update a photographer identity proof from the admin console' })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(FileInterceptor('identityProof', { limits: { fileSize: MAX_IMAGE_FILE_SIZE } }))
+  async updatePhotographerIdentityProofFromAdmin(
+    @Param('id') id: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<User> {
+    return this.usersService.updateIdentityProof(id, file);
+  }
+
   @Patch(':id/profile-picture')
   @UseGuards(UserAuthGuard)
   @ApiBearerAuth()
@@ -320,6 +359,22 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async removeProfilePicture(@Param('id') id: string): Promise<void> {
     return this.usersService.removeProfilePicture(id);
+  }
+
+  @Patch(':id/admin-profile-videos/:slot')
+  @UseGuards(AdminSelfGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Replace a photographer profile video from the admin console' })
+  @ApiConsumes('multipart/form-data')
+  @ApiParam({ name: 'id', description: 'Photographer user ID' })
+  @ApiParam({ name: 'slot', description: 'Media slot (0 to 4)' })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_VIDEO_FILE_SIZE } }))
+  async updatePhotographerVideoFromAdmin(
+    @Param('id') id: string,
+    @Param('slot') slot: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<ProfileVideo> {
+    return this.usersService.updateProfileVideo(id, Number(slot), file);
   }
 
   @Patch(':id/profile-videos/:slot')

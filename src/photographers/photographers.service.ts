@@ -58,6 +58,7 @@ export class PhotographersService {
       district,
       districtCities,
       city,
+      availableDate,
     } = queryDto;
     const pageSize = Math.min(limit, 10);
 
@@ -122,6 +123,15 @@ export class PhotographersService {
 
     if (city) {
       filter.city = locationRegex(city);
+    }
+
+    if (availableDate) {
+      const dayStart = new Date(`${availableDate}T00:00:00.000Z`);
+      const nextDay = new Date(dayStart);
+      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+      filter.occupiedDates = {
+        $not: { $elemMatch: { $gte: dayStart, $lt: nextDay } },
+      };
     }
 
     // Exclude soft deleted
