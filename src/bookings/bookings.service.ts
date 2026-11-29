@@ -53,7 +53,7 @@ export class BookingsService {
       : 'N/A';
 
     const bookingId = String(booking._id).toUpperCase();
-    const duration = booking.durationHours ? `${booking.durationHours} hour(s)` : 'N/A';
+    const duration = String(booking.durationHours ?? '').trim() || 'N/A';
 
     const recipients: Array<{ to: string; name: string; type: 'client' | 'photographer' | 'admin' }> = [];
     if (user?.email) recipients.push({ to: user.email, name: user.name || 'Customer', type: 'client' });
@@ -307,7 +307,7 @@ export class BookingsService {
               <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Event date</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;">${this.escapeHtml(eventDates)}</td></tr>
               <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Location</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;">${this.escapeHtml(booking.eventLocation || 'N/A')}</td></tr>
               ${isPhotographer && booking.durationHours ? `
-                <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Duration</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;">${booking.durationHours} hours</td></tr>
+                <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Duration</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;">${this.escapeHtml(booking.durationHours)}</td></tr>
               ` : ''}
               ${isPhotographer && booking.totalPrice ? `
                 <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Amount</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;">₹${booking.totalPrice}</td></tr>
