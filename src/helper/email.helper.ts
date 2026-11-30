@@ -29,7 +29,7 @@ export async function sendEmailAndAppend(to: string, subject: string, text: stri
 
     // Create the email options
     const mailOptions = {
-      from: getSenderEmail(),
+      from: { name: 'BookMyFotographer', address: getSenderEmail() },
       to: to,
       subject: subject,
       text: text,
