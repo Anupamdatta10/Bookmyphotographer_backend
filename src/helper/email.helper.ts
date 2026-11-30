@@ -29,7 +29,7 @@ export async function sendEmailAndAppend(to: string, subject: string, text: stri
 
     // Create the email options
     const mailOptions = {
-      from: { name: 'BookMyFotographer', address: getSenderEmail() },
+      from: `"BookMyFotographer" <${getSenderEmail()}>`,
       to: to,
       subject: subject,
       text: text,
@@ -59,7 +59,7 @@ export async function sendEmailAndAppend(to: string, subject: string, text: stri
         }
 
         // Create the email message as MIMEText
-        const emailMessage = `From: ${getSenderEmail()}\r\nTo: ${to}\r\nSubject: ${subject}\r\n\r\n${text}`;
+        const emailMessage = `From: "BookMyFotographer" <${getSenderEmail()}>\r\nTo: ${to}\r\nSubject: ${subject}\r\n\r\n${text}`;
 
         // Append the sent email to the "Sent" folder
         imap.append(emailMessage, { mailbox: 'Sent' }, (appendErr: any) => {
