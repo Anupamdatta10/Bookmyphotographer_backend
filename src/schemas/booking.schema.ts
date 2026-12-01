@@ -35,6 +35,9 @@ export class Booking {
   @Prop({ type: Number, default: 0, min: 0 })
   totalPrice: number;
 
+  @Prop({ type: Number, required: true, min: 0 })
+  feesOffered: number;
+
   @Prop({ type: String, default: '' })
   notes: string;
 
