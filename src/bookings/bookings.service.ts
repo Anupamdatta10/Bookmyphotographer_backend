@@ -118,7 +118,14 @@ export class BookingsService {
               <tr><td style="padding:10px 0;color:#7b8d9c;">Booking ID</td><td style="padding:10px 0;text-align:right;font-weight:700;">#${bookingId}</td></tr>
               <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Status</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">Pending</td></tr>
               ${isPhotographer || isAdmin ? `
-                <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Client</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">${this.escapeHtml(clientName)}</td></tr>
+                ${isPhotographer ? `
+                  <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Fees Offered</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">₹${this.escapeHtml(Number(booking.feesOffered).toLocaleString('en-IN'))}</td></tr>
+                ` : `
+                  <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Client</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">${this.escapeHtml(clientName)}</td></tr>
+                `}
+              ` : ''}
+              ${isAdmin ? `
+                <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Fees Offered</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">₹${this.escapeHtml(Number(booking.feesOffered).toLocaleString('en-IN'))}</td></tr>
               ` : ''}
               ${!isPhotographer ? `
                 <tr><td style="padding:10px 0;color:#7b8d9c;border-top:1px solid #edf1f4;">Photographer</td><td style="padding:10px 0;text-align:right;border-top:1px solid #edf1f4;font-weight:700;">${this.escapeHtml(photographerName)}</td></tr>
