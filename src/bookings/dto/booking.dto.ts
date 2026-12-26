@@ -27,6 +27,12 @@ export class CreateBookingDto {
   @MinLength(1)
   durationHours?: string;
 
+  @ApiProperty({ example: 15000 })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  feesOffered: number;
+
   @ApiPropertyOptional({ example: 'Outdoor wedding ceremony' })
   @IsOptional()
   @IsString()
