@@ -135,7 +135,7 @@ export class PhotographersService {
     const [data, total] = await Promise.all([
       this.userModel
         .find(filter)
-        .select('-password')
+        .select('-password -occupiedDates')
         .sort(sort)
         .skip((page - 1) * pageSize)
         .limit(pageSize)
